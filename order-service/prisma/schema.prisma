@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  name      String
+  gender    Gender?
+  avatarUrl String?   @map("avatar_url")
+  birthDate DateTime? @map("birth_date")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at")
+  Address   Address?
+  Phones    Phone[]
+
+  @@map("users")
+}
+
+model Phone {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  countryCode String   @map("country_code")
+  phone       String
+  isVerified  Boolean  @default(false) @map("is_verified")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  user        User     @relation(fields: [userId], references: [id])
+
+  @@unique([countryCode, phone])
+  @@map("phones")
+}
+
+model Address {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique @map("user_id")
+  address   String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@map("addresses")
+}
+
+enum Gender {
+  Male
+  Female
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float
+  image       String?
+  number      Int
+  size        Float
+  launchDate  DateTime @map("launch_date")
+  expiryDate  DateTime @map("expiry_date")
+  maker       String
+  category    String
+  isAvailable Boolean  @default(true) @map("is_available")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@map("products")
+}
